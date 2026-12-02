@@ -145,6 +145,11 @@ def test_materialized_view_admission_and_source_dependencies(tables):
     ):
         with pytest.raises(MilvusException):
             operation()
-    client.add_collection_field(source, "extra", DataType.INT64, nullable=True)
+    client.add_collection_field(source, "extra", DataType.VARCHAR, max_length=16, nullable=True)
+    client.alter_collection_field(source, "extra", {"max_length": 32})
+    # Source DML still reaches normal row validation while a view consumes its WAL.
+    with pytest.raises(MilvusException):
+        client.insert(source, [{"id": 1, "score": 1, "v": [1.0]}])
+    client.insert(source, [{"id": 1, "score": 1, "v": [1.0, 2.0]}])
     client.drop_collection_field(source, "extra")
     assert client.create_materialized_view(target, query)["materialized_view_id"] > 0
