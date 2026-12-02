@@ -364,6 +364,8 @@ class CollectionSchema:
             "schema_version": self.schema_version,
         }
 
+        if self._raw.is_materialized_view:
+            _dict["is_materialized_view"] = True
         if self.external_source:
             _dict["external_source"] = self.external_source
         if self.external_spec:

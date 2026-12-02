@@ -36,6 +36,16 @@ class MilvusServiceStub(object):
         Args:
             channel: A grpc.Channel.
         """
+        self.CreateMaterializedView = channel.unary_unary(
+                '/milvus.proto.milvus.MilvusService/CreateMaterializedView',
+                request_serializer=milvus__pb2.CreateMaterializedViewRequest.SerializeToString,
+                response_deserializer=milvus__pb2.CreateMaterializedViewResponse.FromString,
+                _registered_method=True)
+        self.DropMaterializedView = channel.unary_unary(
+                '/milvus.proto.milvus.MilvusService/DropMaterializedView',
+                request_serializer=milvus__pb2.DropMaterializedViewRequest.SerializeToString,
+                response_deserializer=milvus__pb2.DropMaterializedViewResponse.FromString,
+                _registered_method=True)
         self.CreateCollection = channel.unary_unary(
                 '/milvus.proto.milvus.MilvusService/CreateCollection',
                 request_serializer=milvus__pb2.CreateCollectionRequest.SerializeToString,
@@ -269,6 +279,11 @@ class MilvusServiceStub(object):
         self.Upsert = channel.unary_unary(
                 '/milvus.proto.milvus.MilvusService/Upsert',
                 request_serializer=milvus__pb2.UpsertRequest.SerializeToString,
+                response_deserializer=milvus__pb2.MutationResult.FromString,
+                _registered_method=True)
+        self.Update = channel.unary_unary(
+                '/milvus.proto.milvus.MilvusService/Update',
+                request_serializer=milvus__pb2.UpdateRequest.SerializeToString,
                 response_deserializer=milvus__pb2.MutationResult.FromString,
                 _registered_method=True)
         self.Search = channel.unary_unary(
@@ -801,6 +816,18 @@ class MilvusServiceStub(object):
 class MilvusServiceServicer(object):
     """Missing associated documentation comment in .proto file."""
 
+    def CreateMaterializedView(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def DropMaterializedView(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def CreateCollection(self, request, context):
         """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
@@ -1080,6 +1107,12 @@ class MilvusServiceServicer(object):
         raise NotImplementedError('Method not implemented!')
 
     def Upsert(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def Update(self, request, context):
         """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -1763,6 +1796,16 @@ class MilvusServiceServicer(object):
 
 def add_MilvusServiceServicer_to_server(servicer, server):
     rpc_method_handlers = {
+            'CreateMaterializedView': grpc.unary_unary_rpc_method_handler(
+                    servicer.CreateMaterializedView,
+                    request_deserializer=milvus__pb2.CreateMaterializedViewRequest.FromString,
+                    response_serializer=milvus__pb2.CreateMaterializedViewResponse.SerializeToString,
+            ),
+            'DropMaterializedView': grpc.unary_unary_rpc_method_handler(
+                    servicer.DropMaterializedView,
+                    request_deserializer=milvus__pb2.DropMaterializedViewRequest.FromString,
+                    response_serializer=milvus__pb2.DropMaterializedViewResponse.SerializeToString,
+            ),
             'CreateCollection': grpc.unary_unary_rpc_method_handler(
                     servicer.CreateCollection,
                     request_deserializer=milvus__pb2.CreateCollectionRequest.FromString,
@@ -1996,6 +2039,11 @@ def add_MilvusServiceServicer_to_server(servicer, server):
             'Upsert': grpc.unary_unary_rpc_method_handler(
                     servicer.Upsert,
                     request_deserializer=milvus__pb2.UpsertRequest.FromString,
+                    response_serializer=milvus__pb2.MutationResult.SerializeToString,
+            ),
+            'Update': grpc.unary_unary_rpc_method_handler(
+                    servicer.Update,
+                    request_deserializer=milvus__pb2.UpdateRequest.FromString,
                     response_serializer=milvus__pb2.MutationResult.SerializeToString,
             ),
             'Search': grpc.unary_unary_rpc_method_handler(
@@ -2533,6 +2581,60 @@ def add_MilvusServiceServicer_to_server(servicer, server):
  # This class is part of an EXPERIMENTAL API.
 class MilvusService(object):
     """Missing associated documentation comment in .proto file."""
+
+    @staticmethod
+    def CreateMaterializedView(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/milvus.proto.milvus.MilvusService/CreateMaterializedView',
+            milvus__pb2.CreateMaterializedViewRequest.SerializeToString,
+            milvus__pb2.CreateMaterializedViewResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def DropMaterializedView(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/milvus.proto.milvus.MilvusService/DropMaterializedView',
+            milvus__pb2.DropMaterializedViewRequest.SerializeToString,
+            milvus__pb2.DropMaterializedViewResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
 
     @staticmethod
     def CreateCollection(request,
@@ -3792,6 +3894,33 @@ class MilvusService(object):
             target,
             '/milvus.proto.milvus.MilvusService/Upsert',
             milvus__pb2.UpsertRequest.SerializeToString,
+            milvus__pb2.MutationResult.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def Update(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/milvus.proto.milvus.MilvusService/Update',
+            milvus__pb2.UpdateRequest.SerializeToString,
             milvus__pb2.MutationResult.FromString,
             options,
             channel_credentials,

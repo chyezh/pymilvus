@@ -1909,6 +1909,44 @@ class AsyncGrpcHandler:
         check_status(response)
 
     @retry_on_rpc_failure()
+    async def create_materialized_view(
+        self,
+        materialized_view_name: str,
+        query: Dict,
+        timeout: Optional[float] = None,
+        context: Optional[CallContext] = None,
+        **kwargs,
+    ):
+        request = Prepare.create_materialized_view_request(
+            context.get_db_name() if context else "", materialized_view_name, query
+        )
+        response = await self._async_stub.CreateMaterializedView(
+            request, timeout=timeout, metadata=_api_level_md(context)
+        )
+        check_status(response.status)
+        return {
+            "materialized_view_id": response.materialized_view_id,
+            "materialized_view_name": response.materialized_view_name,
+        }
+
+    @retry_on_rpc_failure()
+    async def drop_materialized_view(
+        self,
+        materialized_view_name: str,
+        timeout: Optional[float] = None,
+        context: Optional[CallContext] = None,
+        **kwargs,
+    ):
+        request = milvus_types.DropMaterializedViewRequest(
+            db_name=context.get_db_name() if context else "",
+            materialized_view_name=materialized_view_name,
+        )
+        response = await self._async_stub.DropMaterializedView(
+            request, timeout=timeout, metadata=_api_level_md(context)
+        )
+        check_status(response.status)
+
+    @retry_on_rpc_failure()
     async def create_alias(
         self,
         collection_name: str,

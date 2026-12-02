@@ -7,6 +7,7 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Union
 
 import numpy as np
 import orjson
+from google.protobuf.json_format import ParseDict
 
 from pymilvus.exceptions import DataNotMatchException, ExceptionsMessage, ParamError
 from pymilvus.function_chain import FunctionChain, FunctionChainStage
@@ -2373,6 +2374,14 @@ class Prepare:
     @classmethod
     def create_alias_request(cls, collection_name: str, alias: str):
         return milvus_types.CreateAliasRequest(collection_name=collection_name, alias=alias)
+
+    @classmethod
+    def create_materialized_view_request(cls, db_name: str, name: str, query: Dict):
+        request = milvus_types.CreateMaterializedViewRequest(
+            db_name=db_name, materialized_view_name=name
+        )
+        ParseDict(query, request.query)
+        return request
 
     @classmethod
     def drop_alias_request(cls, alias: str):

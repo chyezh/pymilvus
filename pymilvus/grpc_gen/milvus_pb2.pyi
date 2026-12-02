@@ -65,6 +65,7 @@ class RowPolicyAction(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     QueryIterator: _ClassVar[RowPolicyAction]
     SearchIterator: _ClassVar[RowPolicyAction]
     HybridSearch: _ClassVar[RowPolicyAction]
+    Update: _ClassVar[RowPolicyAction]
 
 class RowPolicyType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -124,6 +125,7 @@ Upsert: RowPolicyAction
 QueryIterator: RowPolicyAction
 SearchIterator: RowPolicyAction
 HybridSearch: RowPolicyAction
+Update: RowPolicyAction
 RowPolicyTypeUnknown: RowPolicyType
 RowPolicyTypePermissive: RowPolicyType
 RowPolicyTypeRestrictive: RowPolicyType
@@ -221,6 +223,50 @@ class ListAliasesResponse(_message.Message):
     collection_name: str
     aliases: _containers.RepeatedScalarFieldContainer[str]
     def __init__(self, status: _Optional[_Union[_common_pb2.Status, _Mapping]] = ..., db_name: _Optional[str] = ..., collection_name: _Optional[str] = ..., aliases: _Optional[_Iterable[str]] = ...) -> None: ...
+
+class MaterializedViewQuery(_message.Message):
+    __slots__ = ("collection_name", "filter", "output_fields")
+    COLLECTION_NAME_FIELD_NUMBER: _ClassVar[int]
+    FILTER_FIELD_NUMBER: _ClassVar[int]
+    OUTPUT_FIELDS_FIELD_NUMBER: _ClassVar[int]
+    collection_name: str
+    filter: str
+    output_fields: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, collection_name: _Optional[str] = ..., filter: _Optional[str] = ..., output_fields: _Optional[_Iterable[str]] = ...) -> None: ...
+
+class CreateMaterializedViewRequest(_message.Message):
+    __slots__ = ("db_name", "materialized_view_name", "query")
+    DB_NAME_FIELD_NUMBER: _ClassVar[int]
+    MATERIALIZED_VIEW_NAME_FIELD_NUMBER: _ClassVar[int]
+    QUERY_FIELD_NUMBER: _ClassVar[int]
+    db_name: str
+    materialized_view_name: str
+    query: MaterializedViewQuery
+    def __init__(self, db_name: _Optional[str] = ..., materialized_view_name: _Optional[str] = ..., query: _Optional[_Union[MaterializedViewQuery, _Mapping]] = ...) -> None: ...
+
+class CreateMaterializedViewResponse(_message.Message):
+    __slots__ = ("status", "materialized_view_id", "materialized_view_name")
+    STATUS_FIELD_NUMBER: _ClassVar[int]
+    MATERIALIZED_VIEW_ID_FIELD_NUMBER: _ClassVar[int]
+    MATERIALIZED_VIEW_NAME_FIELD_NUMBER: _ClassVar[int]
+    status: _common_pb2.Status
+    materialized_view_id: int
+    materialized_view_name: str
+    def __init__(self, status: _Optional[_Union[_common_pb2.Status, _Mapping]] = ..., materialized_view_id: _Optional[int] = ..., materialized_view_name: _Optional[str] = ...) -> None: ...
+
+class DropMaterializedViewRequest(_message.Message):
+    __slots__ = ("db_name", "materialized_view_name")
+    DB_NAME_FIELD_NUMBER: _ClassVar[int]
+    MATERIALIZED_VIEW_NAME_FIELD_NUMBER: _ClassVar[int]
+    db_name: str
+    materialized_view_name: str
+    def __init__(self, db_name: _Optional[str] = ..., materialized_view_name: _Optional[str] = ...) -> None: ...
+
+class DropMaterializedViewResponse(_message.Message):
+    __slots__ = ("status",)
+    STATUS_FIELD_NUMBER: _ClassVar[int]
+    status: _common_pb2.Status
+    def __init__(self, status: _Optional[_Union[_common_pb2.Status, _Mapping]] = ...) -> None: ...
 
 class CreateCollectionRequest(_message.Message):
     __slots__ = ("base", "db_name", "collection_name", "schema", "shards_num", "consistency_level", "properties", "num_partitions")
@@ -327,7 +373,7 @@ class DescribeCollectionRequest(_message.Message):
     def __init__(self, base: _Optional[_Union[_common_pb2.MsgBase, _Mapping]] = ..., db_name: _Optional[str] = ..., collection_name: _Optional[str] = ..., collectionID: _Optional[int] = ..., time_stamp: _Optional[int] = ...) -> None: ...
 
 class DescribeCollectionResponse(_message.Message):
-    __slots__ = ("status", "schema", "collectionID", "virtual_channel_names", "physical_channel_names", "created_timestamp", "created_utc_timestamp", "shards_num", "aliases", "start_positions", "consistency_level", "collection_name", "properties", "db_name", "num_partitions", "db_id", "request_time", "update_timestamp", "update_timestamp_str", "shard_infos", "shard_by", "routing_modulus")
+    __slots__ = ("status", "schema", "collectionID", "virtual_channel_names", "physical_channel_names", "created_timestamp", "created_utc_timestamp", "shards_num", "aliases", "start_positions", "consistency_level", "collection_name", "properties", "db_name", "num_partitions", "db_id", "request_time", "update_timestamp", "update_timestamp_str", "shard_infos", "shard_by", "routing_modulus", "is_materialized_view")
     STATUS_FIELD_NUMBER: _ClassVar[int]
     SCHEMA_FIELD_NUMBER: _ClassVar[int]
     COLLECTIONID_FIELD_NUMBER: _ClassVar[int]
@@ -350,6 +396,7 @@ class DescribeCollectionResponse(_message.Message):
     SHARD_INFOS_FIELD_NUMBER: _ClassVar[int]
     SHARD_BY_FIELD_NUMBER: _ClassVar[int]
     ROUTING_MODULUS_FIELD_NUMBER: _ClassVar[int]
+    IS_MATERIALIZED_VIEW_FIELD_NUMBER: _ClassVar[int]
     status: _common_pb2.Status
     schema: _schema_pb2.CollectionSchema
     collectionID: int
@@ -372,7 +419,8 @@ class DescribeCollectionResponse(_message.Message):
     shard_infos: _containers.RepeatedCompositeFieldContainer[_schema_pb2.CollectionShardInfo]
     shard_by: str
     routing_modulus: int
-    def __init__(self, status: _Optional[_Union[_common_pb2.Status, _Mapping]] = ..., schema: _Optional[_Union[_schema_pb2.CollectionSchema, _Mapping]] = ..., collectionID: _Optional[int] = ..., virtual_channel_names: _Optional[_Iterable[str]] = ..., physical_channel_names: _Optional[_Iterable[str]] = ..., created_timestamp: _Optional[int] = ..., created_utc_timestamp: _Optional[int] = ..., shards_num: _Optional[int] = ..., aliases: _Optional[_Iterable[str]] = ..., start_positions: _Optional[_Iterable[_Union[_common_pb2.KeyDataPair, _Mapping]]] = ..., consistency_level: _Optional[_Union[_common_pb2.ConsistencyLevel, str]] = ..., collection_name: _Optional[str] = ..., properties: _Optional[_Iterable[_Union[_common_pb2.KeyValuePair, _Mapping]]] = ..., db_name: _Optional[str] = ..., num_partitions: _Optional[int] = ..., db_id: _Optional[int] = ..., request_time: _Optional[int] = ..., update_timestamp: _Optional[int] = ..., update_timestamp_str: _Optional[str] = ..., shard_infos: _Optional[_Iterable[_Union[_schema_pb2.CollectionShardInfo, _Mapping]]] = ..., shard_by: _Optional[str] = ..., routing_modulus: _Optional[int] = ...) -> None: ...
+    is_materialized_view: bool
+    def __init__(self, status: _Optional[_Union[_common_pb2.Status, _Mapping]] = ..., schema: _Optional[_Union[_schema_pb2.CollectionSchema, _Mapping]] = ..., collectionID: _Optional[int] = ..., virtual_channel_names: _Optional[_Iterable[str]] = ..., physical_channel_names: _Optional[_Iterable[str]] = ..., created_timestamp: _Optional[int] = ..., created_utc_timestamp: _Optional[int] = ..., shards_num: _Optional[int] = ..., aliases: _Optional[_Iterable[str]] = ..., start_positions: _Optional[_Iterable[_Union[_common_pb2.KeyDataPair, _Mapping]]] = ..., consistency_level: _Optional[_Union[_common_pb2.ConsistencyLevel, str]] = ..., collection_name: _Optional[str] = ..., properties: _Optional[_Iterable[_Union[_common_pb2.KeyValuePair, _Mapping]]] = ..., db_name: _Optional[str] = ..., num_partitions: _Optional[int] = ..., db_id: _Optional[int] = ..., request_time: _Optional[int] = ..., update_timestamp: _Optional[int] = ..., update_timestamp_str: _Optional[str] = ..., shard_infos: _Optional[_Iterable[_Union[_schema_pb2.CollectionShardInfo, _Mapping]]] = ..., shard_by: _Optional[str] = ..., routing_modulus: _Optional[int] = ..., is_materialized_view: bool = ...) -> None: ...
 
 class BatchDescribeCollectionRequest(_message.Message):
     __slots__ = ("db_name", "collection_name", "collectionID")
@@ -1182,7 +1230,7 @@ class UpsertRequest(_message.Message):
     def __init__(self, base: _Optional[_Union[_common_pb2.MsgBase, _Mapping]] = ..., db_name: _Optional[str] = ..., collection_name: _Optional[str] = ..., partition_name: _Optional[str] = ..., fields_data: _Optional[_Iterable[_Union[_schema_pb2.FieldData, _Mapping]]] = ..., hash_keys: _Optional[_Iterable[int]] = ..., num_rows: _Optional[int] = ..., schema_timestamp: _Optional[int] = ..., partial_update: bool = ..., namespace: _Optional[str] = ..., field_ops: _Optional[_Iterable[_Union[_schema_pb2.FieldPartialUpdateOp, _Mapping]]] = ..., rls_principal: _Optional[str] = ..., skip_rls: bool = ..., write_condition: _Optional[_Union[WriteCondition, _Mapping]] = ...) -> None: ...
 
 class MutationResult(_message.Message):
-    __slots__ = ("status", "IDs", "succ_index", "err_index", "acknowledged", "insert_cnt", "delete_cnt", "upsert_cnt", "timestamp")
+    __slots__ = ("status", "IDs", "succ_index", "err_index", "acknowledged", "insert_cnt", "delete_cnt", "upsert_cnt", "timestamp", "update_cnt")
     STATUS_FIELD_NUMBER: _ClassVar[int]
     IDS_FIELD_NUMBER: _ClassVar[int]
     SUCC_INDEX_FIELD_NUMBER: _ClassVar[int]
@@ -1192,6 +1240,7 @@ class MutationResult(_message.Message):
     DELETE_CNT_FIELD_NUMBER: _ClassVar[int]
     UPSERT_CNT_FIELD_NUMBER: _ClassVar[int]
     TIMESTAMP_FIELD_NUMBER: _ClassVar[int]
+    UPDATE_CNT_FIELD_NUMBER: _ClassVar[int]
     status: _common_pb2.Status
     IDs: _schema_pb2.IDs
     succ_index: _containers.RepeatedScalarFieldContainer[int]
@@ -1201,7 +1250,8 @@ class MutationResult(_message.Message):
     delete_cnt: int
     upsert_cnt: int
     timestamp: int
-    def __init__(self, status: _Optional[_Union[_common_pb2.Status, _Mapping]] = ..., IDs: _Optional[_Union[_schema_pb2.IDs, _Mapping]] = ..., succ_index: _Optional[_Iterable[int]] = ..., err_index: _Optional[_Iterable[int]] = ..., acknowledged: bool = ..., insert_cnt: _Optional[int] = ..., delete_cnt: _Optional[int] = ..., upsert_cnt: _Optional[int] = ..., timestamp: _Optional[int] = ...) -> None: ...
+    update_cnt: int
+    def __init__(self, status: _Optional[_Union[_common_pb2.Status, _Mapping]] = ..., IDs: _Optional[_Union[_schema_pb2.IDs, _Mapping]] = ..., succ_index: _Optional[_Iterable[int]] = ..., err_index: _Optional[_Iterable[int]] = ..., acknowledged: bool = ..., insert_cnt: _Optional[int] = ..., delete_cnt: _Optional[int] = ..., upsert_cnt: _Optional[int] = ..., timestamp: _Optional[int] = ..., update_cnt: _Optional[int] = ...) -> None: ...
 
 class DeleteRequest(_message.Message):
     __slots__ = ("base", "db_name", "collection_name", "partition_name", "expr", "hash_keys", "consistency_level", "expr_template_values", "namespace", "rls_principal", "skip_rls")
@@ -4050,3 +4100,31 @@ class DQLResult(_message.Message):
     status: _common_pb2.Status
     search: SearchResults
     def __init__(self, status: _Optional[_Union[_common_pb2.Status, _Mapping]] = ..., search: _Optional[_Union[SearchResults, _Mapping]] = ...) -> None: ...
+
+class UpdateAssignment(_message.Message):
+    __slots__ = ("field_name", "literal")
+    FIELD_NAME_FIELD_NUMBER: _ClassVar[int]
+    LITERAL_FIELD_NUMBER: _ClassVar[int]
+    field_name: str
+    literal: _schema_pb2.UpdateLiteral
+    def __init__(self, field_name: _Optional[str] = ..., literal: _Optional[_Union[_schema_pb2.UpdateLiteral, _Mapping]] = ...) -> None: ...
+
+class UpdateRequest(_message.Message):
+    __slots__ = ("base", "db_name", "collection_name", "partition_name", "primary_keys", "assignments", "rls_principal", "skip_rls")
+    BASE_FIELD_NUMBER: _ClassVar[int]
+    DB_NAME_FIELD_NUMBER: _ClassVar[int]
+    COLLECTION_NAME_FIELD_NUMBER: _ClassVar[int]
+    PARTITION_NAME_FIELD_NUMBER: _ClassVar[int]
+    PRIMARY_KEYS_FIELD_NUMBER: _ClassVar[int]
+    ASSIGNMENTS_FIELD_NUMBER: _ClassVar[int]
+    RLS_PRINCIPAL_FIELD_NUMBER: _ClassVar[int]
+    SKIP_RLS_FIELD_NUMBER: _ClassVar[int]
+    base: _common_pb2.MsgBase
+    db_name: str
+    collection_name: str
+    partition_name: str
+    primary_keys: _schema_pb2.IDs
+    assignments: _containers.RepeatedCompositeFieldContainer[UpdateAssignment]
+    rls_principal: str
+    skip_rls: bool
+    def __init__(self, base: _Optional[_Union[_common_pb2.MsgBase, _Mapping]] = ..., db_name: _Optional[str] = ..., collection_name: _Optional[str] = ..., partition_name: _Optional[str] = ..., primary_keys: _Optional[_Union[_schema_pb2.IDs, _Mapping]] = ..., assignments: _Optional[_Iterable[_Union[UpdateAssignment, _Mapping]]] = ..., rls_principal: _Optional[str] = ..., skip_rls: bool = ...) -> None: ...

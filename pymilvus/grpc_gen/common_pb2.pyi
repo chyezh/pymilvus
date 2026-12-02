@@ -174,6 +174,7 @@ class MsgType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     CreateSegment: _ClassVar[MsgType]
     Import: _ClassVar[MsgType]
     FlushAll: _ClassVar[MsgType]
+    Update: _ClassVar[MsgType]
     Search: _ClassVar[MsgType]
     SearchResult: _ClassVar[MsgType]
     GetIndexState: _ClassVar[MsgType]
@@ -433,6 +434,8 @@ class ObjectPrivilege(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     PrivilegeImportBinlog: _ClassVar[ObjectPrivilege]
     PrivilegeListRunningRequests: _ClassVar[ObjectPrivilege]
     PrivilegeCancelRequests: _ClassVar[ObjectPrivilege]
+    PrivilegeCreateMaterializedView: _ClassVar[ObjectPrivilege]
+    PrivilegeDropMaterializedView: _ClassVar[ObjectPrivilege]
 
 class StateCode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -617,6 +620,7 @@ FlushSegment: MsgType
 CreateSegment: MsgType
 Import: MsgType
 FlushAll: MsgType
+Update: MsgType
 Search: MsgType
 SearchResult: MsgType
 GetIndexState: MsgType
@@ -852,6 +856,8 @@ PrivilegeManageRLS: ObjectPrivilege
 PrivilegeImportBinlog: ObjectPrivilege
 PrivilegeListRunningRequests: ObjectPrivilege
 PrivilegeCancelRequests: ObjectPrivilege
+PrivilegeCreateMaterializedView: ObjectPrivilege
+PrivilegeDropMaterializedView: ObjectPrivilege
 Initializing: StateCode
 Healthy: StateCode
 Abnormal: StateCode

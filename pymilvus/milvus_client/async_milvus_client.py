@@ -1491,6 +1491,31 @@ class AsyncMilvusClient(BaseMilvusClient):
             **kwargs,
         )
 
+    async def create_materialized_view(
+        self, materialized_view_name: str, query: Dict, timeout: Optional[float] = None, **kwargs
+    ) -> Dict:
+        """Create a filtered projection. The ordered outputFields must include the source PK."""
+        conn = await self._get_connection()
+        return await conn.create_materialized_view(
+            materialized_view_name,
+            query,
+            timeout=timeout,
+            context=self._generate_call_context(**kwargs),
+            **kwargs,
+        )
+
+    async def drop_materialized_view(
+        self, materialized_view_name: str, timeout: Optional[float] = None, **kwargs
+    ) -> None:
+        """Drop the materialized view identified by its collection name."""
+        conn = await self._get_connection()
+        await conn.drop_materialized_view(
+            materialized_view_name,
+            timeout=timeout,
+            context=self._generate_call_context(**kwargs),
+            **kwargs,
+        )
+
     async def create_alias(
         self, collection_name: str, alias: str, timeout: Optional[float] = None, **kwargs
     ):
