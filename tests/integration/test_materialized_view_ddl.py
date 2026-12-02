@@ -111,3 +111,40 @@ def test_source_query_grant_and_independent_target_privileges(tables):
     finally:
         client.drop_user(user)
         client.drop_role(role, force_drop=True)
+
+
+def test_materialized_view_admission_and_source_dependencies(tables):
+    client, source, target = tables
+    query = {"collectionName": source, "filter": "score > 0", "outputFields": ["id", "v"]}
+    for invalid in (
+        {**query, "outputFields": ["score"]},
+        {**query, "outputFields": ["id", "id"]},
+        {**query, "filter": "missing > 0"},
+        {**query, "collectionName": source + "_missing"},
+    ):
+        with pytest.raises(MilvusException):
+            client.create_materialized_view(target, invalid)
+        assert not client.has_collection(target)
+
+    client.create_materialized_view(target, query)
+    with pytest.raises(MilvusException):
+        client.create_materialized_view(target + "_nested", {**query, "collectionName": target})
+    row = {"id": 1, "v": [1.0, 2.0]}
+    for operation in (
+        lambda: client.insert(target, [row]),
+        lambda: client.upsert(target, [row]),
+        lambda: client.delete(target, ids=[1]),
+        lambda: client.create_partition(target, "forbidden"),
+        lambda: client.drop_partition(target, "_default"),
+        lambda: client.alter_collection_field(target, "v", {"mmap.enabled": True}),
+        lambda: client.alter_collection_properties(target, {"collection.ttl.seconds": 30}),
+        lambda: client.add_collection_field(target, "extra", DataType.INT64, nullable=True),
+        lambda: client.rename_collection(target, target + "_renamed"),
+        lambda: client.truncate_collection(source),
+        lambda: client.drop_collection_field(source, "score"),
+    ):
+        with pytest.raises(MilvusException):
+            operation()
+    client.add_collection_field(source, "extra", DataType.INT64, nullable=True)
+    client.drop_collection_field(source, "extra")
+    assert client.create_materialized_view(target, query)["materialized_view_id"] > 0
